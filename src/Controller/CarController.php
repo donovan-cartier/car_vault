@@ -19,9 +19,22 @@ class CarController extends AbstractController
 {
 
     #[Route('/car')]
-    public function index(): Response
+    public function index(EntityManagerInterface $entityManager): JsonResponse
     {
-        return new Response('');
+        $cars = $entityManager->getRepository(Car::class)->findAll();
+
+        $data = [];
+        foreach($cars as $car){
+            $data[] = [
+                'id' => $car->getId(),
+                'brand' => $car->getBrand(),
+                'model' => $car->getModel(),
+                'year' => $car->getYear(),
+                'kilometers' => $car->getKilometers()
+            ];
+        }
+
+        return $this->json($data);
     }
 
     #[Route('/car/add', name: "create_car", methods: ['POST'], format: 'json')]
